@@ -1,0 +1,5 @@
+# BẢN THỬ. Xem README.md.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: phimond-staging

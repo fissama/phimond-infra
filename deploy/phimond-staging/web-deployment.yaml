@@ -1,0 +1,47 @@
+# BẢN THỬ. Xem README.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phimond-web
+  namespace: phimond-staging
+  labels: { app: phimond-web }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: phimond-web }
+  template:
+    metadata:
+      labels: { app: phimond-web }
+    spec:
+      imagePullSecrets:
+        - name: harbor-pull
+      containers:
+        - name: phimond-web
+          image: harbor.philand.io.vn/phimond/phimond-web:main-chua-co
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { containerPort: 8080, name: http }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          volumeMounts:
+            - { name: status, mountPath: /etc/phimond/status, readOnly: true }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 500m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        - name: status
+          configMap:
+            name: phimond-status
+            optional: true
+            items: # chỉ file công khai; status.json có tên tài khoản thử
+              - { key: public.json, path: public.json }
